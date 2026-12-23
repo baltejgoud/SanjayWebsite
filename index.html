@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Sanjay Estates: two houses in Bolarum, Secunderabad</title>
     <meta name="description" content="Sanjay Estates is building two independent four-bedroom houses near Bolarum Railway Gate, Secunderabad. Watch one go up as you scroll, then walk through its rooms." />
-    <meta name="theme-color" content="#e4e8ea" />
+    <meta name="theme-color" content="#ffc917" />
     <link rel="canonical" href="https://baltejgoud.github.io/SanjayWebsite/" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_IN" />
@@ -38,6 +38,25 @@
     <script>
       // The scroll film needs WebGL. Without it, or when the visitor asks for less motion, the page shows pictures instead.
       if (window.WebGL2RenderingContext && matchMedia('(prefers-reduced-motion: no-preference)').matches) document.documentElement.dataset.film = 'on'
+
+      // Phones: CSS can count the part of the screen hidden behind the browser's own bars, so measure what is really visible.
+      if (matchMedia('(pointer: coarse)').matches) {
+        const view = window.visualViewport
+        let width = 0
+        let height = 0
+        const fit = () => {
+          let seen = Math.min(innerHeight, view ? view.height * view.scale : innerHeight)
+          // No phone browser shows a page this tall. The bars have not been counted.
+          if (Math.min(screen.width, screen.height) < 500 && seen > screen.height * 0.92) seen = screen.height * 0.8
+          // The bars shrink while scrolling. Keep the smaller size, so nothing jumps.
+          height = innerWidth === width ? Math.min(height, seen) : seen
+          width = innerWidth
+          document.documentElement.style.setProperty('--screen', Math.floor(height) + 'px')
+        }
+        fit()
+        addEventListener('resize', fit)
+        view?.addEventListener('resize', fit)
+      }
     </script>
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="module" src="/src/main.ts"></script>
@@ -66,7 +85,7 @@
           <p class="level" hidden><i></i><b></b></p>
         </div>
 
-        <section class="open" data-scene="open">
+        <section class="open now" data-scene="open">
           <div class="frame">
             <div class="words">
               <h1>Two houses in Bolarum</h1>

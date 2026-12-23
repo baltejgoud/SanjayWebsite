@@ -13,7 +13,6 @@ import { foliage, hedge, tree } from './plants'
 type Layer = 'frame' | 'skin'
 type Name = keyof Surfaces
 
-export const PAPER = '#e4e8ea'
 const FRAME: Name[] = ['stone', 'concrete', 'basalt', 'plaster']
 
 export function house(textures: Textures, side: -1 | 1) {
@@ -142,7 +141,11 @@ export function house(textures: Textures, side: -1 | 1) {
     }
     const shape = mergeGeometries(all)
     const cut = [drawn[layer]]
-    group.add(new T.Mesh(shape, new T.MeshBasicMaterial({ color: PAPER, clippingPlanes: cut, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })))
+    // White card, a shade darker on the sides that face away from the street.
+    const { normal } = shape.attributes
+    const shades = Float32Array.from({ length: normal.count * 3 }, (_, i) => 1 - 0.2 * Math.abs(normal.getX(Math.floor(i / 3))))
+    shape.setAttribute('color', new T.BufferAttribute(shades, 3))
+    group.add(new T.Mesh(shape, new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false, clippingPlanes: cut, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })))
     const line = new T.LineSegments(new T.EdgesGeometry(shape, 20), new T.LineBasicMaterial({ color: '#15181b', transparent: true, opacity: layer === 'frame' ? 0.75 : 0.42, clippingPlanes: cut }))
     lines.push(line)
     group.add(line)

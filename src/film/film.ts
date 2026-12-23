@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { aim, clamp, ease, mix, type View } from './camera'
-import { house, PAPER, plot } from './house'
+import { house, plot } from './house'
 import { loadTextures } from './materials'
 import { Picture } from './picture'
 
@@ -57,7 +57,7 @@ const TOP = 11.2
 
 export async function film(stage: HTMLElement, canvas: HTMLCanvasElement, scenes: HTMLElement[]) {
   const loading = loadTextures()
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+  const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
   renderer.localClippingEnabled = true
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFSoftShadowMap
@@ -85,14 +85,13 @@ export async function film(stage: HTMLElement, canvas: HTMLCanvasElement, scenes
   const day = { color: new T.Color('#fff3df'), from: v(-13, 27, 24) }
   const evening = { color: new T.Color('#ffc58a'), from: v(-32, 13, 17) }
 
-  const paper = new T.Color(PAPER)
   const ink = new T.Color('#15181b')
   const pins = scenes.map((scene) => [...scene.querySelectorAll<HTMLElement>('[data-at]')].map((element) => ({ element, at: element.dataset.at!.split(',').map(Number) })))
   const level = stage.querySelector<HTMLElement>('.level')!
 
   const size = { wide: 1, tall: 1 }
   /** Where each section starts, how long it is, and how much of it holds still before the next one comes. */
-  let marks: { name: string; top: number; length: number; hold: number }[] = []
+  let marks: { name: string; top: number; length: number; hold: number; clear: [number, number] }[] = []
   const pointer = { x: 0, y: 0, nowX: 0, nowY: 0 }
   let seen = -1
   let drawn = 0
@@ -108,12 +107,20 @@ export async function film(stage: HTMLElement, canvas: HTMLCanvasElement, scenes
     renderer.setPixelRatio(ratio)
     renderer.setSize(size.wide, size.tall, false)
     const screen = stage.clientHeight
-    marks = scenes.map((scene) => ({
-      name: scene.dataset.scene!,
-      top: scene.getBoundingClientRect().top + scrollY,
-      length: scene.offsetHeight,
-      hold: scene.offsetHeight - screen,
-    }))
+    // On upright screens the words sit above and below the house, not beside it.
+    const upright = size.tall < screen
+    marks = scenes.map((scene, i) => {
+      const words = scene.querySelector<HTMLElement>('.words')!
+      const title = words.querySelector<HTMLElement>('h1')
+      return {
+        name: scene.dataset.scene!,
+        top: scene.getBoundingClientRect().top + scrollY,
+        length: scene.offsetHeight,
+        hold: scene.offsetHeight - screen,
+        // How much of the picture, from the top and the bottom, the words and the header take.
+        clear: !upright ? [0, 0] : title ? [title.offsetTop + title.offsetHeight * 0.88, 14] : [64, Math.max(0, size.tall - words.offsetTop)],
+      }
+    })
     ask()
   }
 
@@ -138,17 +145,18 @@ export async function film(stage: HTMLElement, canvas: HTMLCanvasElement, scenes
     const near = ease(path[path.length - 2][0], path[path.length - 1][0], time)
     // Leave room for the words beside the house on wide screens.
     const aside = size.wide > size.tall ? 0.17 * (1 - near) : 0
-    // On upright screens the header covers the top of a much shorter picture.
-    const header = size.wide > size.tall * 1.2 ? 0 : (56 / size.tall) * (1 - near)
+    const here = Math.floor(time)
+    const change = ease(0.45, 1, time - here)
+    const [above, below] = [0, 1].map((side) => (mix(marks[here].clear[side], marks[here + 1].clear[side], change) / size.tall) * (1 - near))
     return {
       eye: eye.clone().lerp(eye2, n),
       target: target.clone().lerp(target2, n),
       x: mix(x, x2, n),
-      y: mix(y, y2, n) / (1 - header),
+      y: mix(y, y2, n) / (1 - above - below),
       rise: mix(0, pictures.street.lens.rise, near),
       cover: near,
       focus: streetFocus(time),
-      shift: [aside, -header / 2],
+      shift: [aside, (below - above) / 2],
     }
   }
 
@@ -171,7 +179,7 @@ export async function film(stage: HTMLElement, canvas: HTMLCanvasElement, scenes
   /** Draw a picture, or plain ink while it is still on its way. */
   function show(picture: Picture, view: View) {
     aim(camera, view, size.wide / size.tall)
-    renderer.setClearColor(ink)
+    renderer.setClearColor(ink, 1)
     renderer.clear()
     if (picture.ready) renderer.render(picture.scene, camera)
   }
@@ -185,7 +193,7 @@ export async function film(stage: HTMLElement, canvas: HTMLCanvasElement, scenes
     }
     renderer.setScissorTest(true)
     cut(wall)
-    renderer.setClearColor(ink)
+    renderer.setClearColor(ink, 1)
     renderer.clear()
     if (left < 1 && bottom < 1 && top > 0) {
       cut(0)
@@ -230,7 +238,7 @@ export async function film(stage: HTMLElement, canvas: HTMLCanvasElement, scenes
       const [x, y] = project(spot.clone())
       element.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`
       // Drop a label rather than cut it off at the edge or put it under the header.
-      element.style.visibility = x > 4 && x < size.wide - element.offsetWidth && y > 116 && y < size.tall - 8 ? 'visible' : 'hidden'
+      element.style.visibility = x > 4 && x < size.wide - element.offsetWidth && y > 116 && y < size.tall - marks[index].clear[1] - 8 ? 'visible' : 'hidden'
     }
   }
 
@@ -277,7 +285,8 @@ export async function film(stage: HTMLElement, canvas: HTMLCanvasElement, scenes
       if (solid < 1) {
         const height = buildTo(time)
         aim(camera, modelView(time), aspect)
-        renderer.setClearColor(paper)
+        // See-through, so the colour of the page and the big title show behind the house.
+        renderer.setClearColor(ink, 0)
         renderer.clear()
         renderer.render(world, camera)
         pinned(index)
@@ -367,7 +376,7 @@ export async function film(stage: HTMLElement, canvas: HTMLCanvasElement, scenes
     }, { passive: true })
   // Draw everything once while the screen is still hidden, so nothing has to be prepared mid-scroll.
   buildTo(4.3)
-  aim(camera, modelView(4.3), 1.6)
+  aim(camera, { ...STREET, x: 0.7, y: 0.45, rise: 0.2, cover: 0, focus: 0, shift: [0, 0] }, 1.6)
   await renderer.compileAsync(world, camera)
   renderer.render(world, camera)
   new ResizeObserver(measure).observe(canvas)

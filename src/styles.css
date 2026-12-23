@@ -32,6 +32,8 @@
   --paper: #e4e8ea;
   --string: #ffc917;
   --gutter: clamp(1.25rem, 4.2vw, 4.5rem);
+  /* The visible height. On phones a script in index.html measures it. */
+  --screen: 100svh;
 }
 *,
 ::before,
@@ -220,8 +222,8 @@ header .visit:focus-visible {
   z-index: 0;
   top: 0;
   display: block;
-  height: 100svh;
-  margin-bottom: -100svh;
+  height: var(--screen);
+  margin-bottom: calc(-1 * var(--screen));
   overflow: hidden;
 }
 [data-film] canvas {
@@ -236,34 +238,56 @@ header .visit:focus-visible {
 }
 [data-film] .film section {
   display: block;
-  height: 180svh;
+  height: calc(1.8 * var(--screen));
   padding: 0;
 }
 [data-film] .film .open {
-  height: 150svh;
+  height: calc(1.5 * var(--screen));
 }
 [data-film] .film .long {
-  height: 240svh;
+  height: calc(2.4 * var(--screen));
 }
 [data-film] .frame {
   position: sticky;
   z-index: 1;
   top: 0;
-  height: 100svh;
+  height: var(--screen);
   overflow: hidden;
   pointer-events: none;
 }
 [data-film] .words {
   position: absolute;
-  top: clamp(6.5rem, 17svh, 11rem);
+  top: clamp(6.5rem, 0.17 * var(--screen), 11rem);
   left: var(--gutter);
   width: min(25rem, 30vw);
   opacity: 0;
   translate: 0 1rem;
   transition: opacity 0.35s, translate 0.5s cubic-bezier(0.2, 0.7, 0.1, 1);
 }
+/* The opening: the yellow of a station sign, with the name standing behind the house. */
+[data-film] body {
+  transition: background-color 0.7s;
+}
+[data-film] body:has(.open.now) {
+  background-color: var(--string);
+}
+[data-film] .open .frame {
+  z-index: -1;
+}
 [data-film] .open .words {
-  width: min(38rem, 42vw);
+  width: auto;
+  max-width: none;
+}
+[data-film] .open h1 {
+  max-width: 5em;
+  /* As wide as the space beside the house, which is as tall as the screen. */
+  font-size: clamp(3rem, 15.6vw - 0.105 * var(--screen), 0.2 * var(--screen));
+  line-height: 0.88;
+}
+[data-film] .open p {
+  max-width: min(24rem, 61vw - 0.41 * var(--screen));
+  margin-top: 1.25rem;
+  font-weight: 500;
 }
 [data-film] .now .words {
   opacity: 1;
@@ -348,25 +372,36 @@ header .visit:focus-visible {
   white-space: nowrap;
 }
 
-/* On upright screens the picture takes the top and the words sit below it. */
+/* On upright screens the picture takes the top and the words sit below it, over its lower edge if they need the room. */
 @media (orientation: portrait) or (width < 40rem) {
   [data-film] {
-    --picture: max(50svh, 100svh - 18rem);
-  }
-  [data-film] .stage {
-    background: var(--paper);
+    --picture: calc(var(--screen) - 9.5rem);
   }
   [data-film] canvas {
     height: var(--picture);
   }
   [data-film] .words,
-  [data-film] .open .words,
   [data-film] .room .words {
-    inset: var(--picture) 0 0;
+    inset: auto 0 0;
     width: auto;
     max-width: none;
+    min-height: 9.5rem;
     padding: 1.25rem var(--gutter) 1rem;
     background: var(--paper);
+  }
+  [data-film] .open .words {
+    inset: 0;
+    background: none;
+  }
+  [data-film] .open h1 {
+    margin-top: 3.4rem;
+    font-size: min(20.5vw, 0.17 * var(--screen));
+  }
+  [data-film] .open p {
+    position: absolute;
+    top: var(--picture);
+    max-width: min(30rem, 100% - 2 * var(--gutter));
+    margin-top: 0.75rem;
   }
   [data-film] .cut {
     position: absolute;
@@ -381,7 +416,6 @@ header .visit:focus-visible {
     font-size: 0.875rem;
   }
 }
-
 @media (width < 22.5rem) {
   .level {
     display: none;
@@ -395,9 +429,6 @@ header .visit:focus-visible {
 @media (orientation: landscape) and (height < 30rem) {
   [data-film] .words {
     top: 4.5rem;
-  }
-  [data-film] .open .words {
-    width: 34vw;
   }
   .open p {
     font-size: 1.0625rem;

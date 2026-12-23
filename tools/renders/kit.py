@@ -1,6 +1,6 @@
 """Shared building blocks for the Blender renders: meshes, materials, plants, sky, output.
 
-Coordinates follow the web model in src/scene: x right, y up, z towards the street (metres).
+Coordinates follow the live model in src/film/house.ts: x right, y up, z towards the street (metres).
 They are converted to Blender's z-up space when a mesh is written.
 """
 import math
@@ -199,24 +199,6 @@ def concrete(n, color='#a9a59c'):
     return principled(n, base, 0.82, normal=n.bump(height, 0.3, 0.006))
 
 
-@material('terrazzo')
-def terrazzo(n, base='#d9d5cc', rough=0.16):
-    uv = n.uv()
-    chips = n.add('TexVoronoi', {'Vector': uv, 'Scale': 42.0, 'Randomness': 1.0})
-    tint = n.add('SeparateColor', {'Color': chips.outputs['Color']}).outputs[0]
-    chip = n.ramp(tint, [(0.0, '#5e5a53'), (0.35, '#a98d72'), (0.6, '#efece4'), (1.0, '#8c948c')])
-    mask = n.ramp(chips.outputs['Distance'], [(0.30, '#ffffff'), (0.36, '#000000')])
-    return principled(n, n.mix(mask, rgb(base), chip), rough)
-
-
-@material('oxide')
-def oxide(n, color='#7c2f22'):
-    uv = n.uv()
-    cloud = n.noise(uv, 1.1, 7, 0.6)
-    base = n.mix(0.6, rgb(color), n.ramp(cloud, [(0.3, '#7d6a62'), (0.72, '#ffffff')]), 'MULTIPLY')
-    return principled(n, base, 0.2)
-
-
 @material('marble')
 def marble(n, base='#ece9e3', vein='#8f8a82', rough=0.14):
     uv = n.uv()
@@ -250,16 +232,6 @@ def glass(n, tint='#eef4f1', reflect=1.45):
 @material('emit')
 def emit(n, color='#ffcf94', strength=8.0):
     return n.add('Emission', {'Color': rgb(color), 'Strength': strength}).outputs[0]
-
-
-@material('window')
-def window(n, night=0.0, seed=0.0):
-    """The room behind a pane seen from the street: dark by day, a lit curtain after dark."""
-    if not night:
-        return principled(n, '#1b1916', 0.9)
-    uv = n.uv((14, 0.05, 1))
-    folds = n.ramp(n.noise(uv, 1.0 + seed, 3), [(0.25, '#8a4d1f'), (0.75, '#f2b26a')])
-    return n.add('Emission', {'Color': folds, 'Strength': night}).outputs[0]
 
 
 @material('asphalt')
@@ -658,17 +630,6 @@ def lamp(x, y, z, power, color='#ffc27a', radius=0.12):
     return obj
 
 
-def panel_light(x, y, z, w, h, power, color='#ffd2a0', rotation=(0, 0, 0)):
-    data = bpy.data.lights.new('panel', 'AREA')
-    data.energy, data.color, data.shape, data.size, data.size_y = power, rgb(color)[:3], 'RECTANGLE', w, h
-    obj = bpy.data.objects.new('panel', data)
-    obj.location = to_blender((x, y, z))
-    obj.rotation_euler = rotation
-    obj.visible_camera = False
-    bpy.context.scene.collection.objects.link(obj)
-    return obj
-
-
 def camera(eye, target, lens=28.0, shift=(0.0, 0.0), level=True, focus=None, fstop=8.0):
     """`level` keeps verticals straight, the way architectural photographs are taken."""
     data = bpy.data.cameras.new('camera')
@@ -692,17 +653,6 @@ def camera(eye, target, lens=28.0, shift=(0.0, 0.0), level=True, focus=None, fst
     bpy.context.scene.collection.objects.link(obj)
     bpy.context.scene.camera = obj
     return obj
-
-
-def panorama(eye, facing=0.0):
-    data = bpy.data.cameras.new('panorama')
-    data.type = 'PANO'
-    data.panorama_type = 'EQUIRECTANGULAR'
-    obj = bpy.data.objects.new('panorama', data)
-    obj.location = to_blender(eye)
-    obj.rotation_euler = (math.pi / 2, 0, math.radians(facing))
-    bpy.context.scene.collection.objects.link(obj)
-    bpy.context.scene.camera = obj
 
 
 def configure(width, height, samples, kelvin=6500, look='AgX - Medium High Contrast'):
@@ -751,3 +701,49 @@ def save(path):
     scene.render.image_settings.color_mode = 'RGB'
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
+
+
+def depth(path, columns=480):
+    """Measure how far each part of the picture is from the camera, for moving through it on the page.
+
+    Writes nearness (nearest / distance) as a grey PNG and returns the camera the page needs to undo it.
+    """
+    scene = bpy.context.scene
+    cam = scene.camera
+    rows = round(columns * scene.render.resolution_y / scene.render.resolution_x)
+    tan_x = 18 / cam.data.lens
+    tan_y = tan_x * rows / columns
+    rise = cam.data.shift_y * 2 * tan_x
+    graph = bpy.context.evaluated_depsgraph_get()
+    turn, eye = cam.matrix_world.to_3x3(), cam.matrix_world.translation
+    ahead = turn @ Vector((0, 0, -1))
+    far = np.full((rows, columns), 80.0)
+    for j in range(rows):
+        y = (1 - (j + 0.5) / rows * 2) * tan_y + rise
+        for i in range(columns):
+            ray = turn @ Vector((((i + 0.5) / columns * 2 - 1) * tan_x, y, -1))
+            hit, point, *_ = scene.ray_cast(graph, eye, ray.normalized())
+            if hit:
+                far[j, i] = min(80.0, (point - eye).dot(ahead))
+    nearest = float(np.percentile(far, 0.2))
+    grey = np.minimum(1.0, nearest / far)
+
+    def around(grid, reach):
+        padded = np.pad(grid, reach, mode='edge')
+        steps = range(2 * reach + 1)
+        return np.stack([padded[a : a + rows, b : b + columns] for a in steps for b in steps])
+
+    # Settle leaves and wires on the middle value nearby. Then grow near things a little past their outline and
+    # soften the step, so an object keeps its shape and only the wall behind it gives.
+    grey = np.median(around(grey, 1), axis=0)
+    grey = around(grey, 3).max(axis=0)
+    for _ in range(3):
+        grey = around(grey, 1).mean(axis=0)
+    image = bpy.data.images.new('depth', columns, rows)
+    image.colorspace_settings.name = 'Non-Color'
+    pixels = np.ones((rows, columns, 4), dtype=np.float32)
+    pixels[..., :3] = grey[::-1, :, None]
+    image.pixels.foreach_set(pixels.ravel())
+    image.filepath_raw, image.file_format = path, 'PNG'
+    image.save()
+    return dict(x=round(tan_x, 5), y=round(tan_y, 5), rise=round(rise, 5), nearest=round(nearest, 4))

@@ -1,4 +1,4 @@
-"""The Bolarum Two: the same geometry as src/scene/architecture.ts, with render-grade materials."""
+"""The Bolarum Two: the same geometry as src/film/house.ts, with render-grade materials."""
 import math
 import random
 

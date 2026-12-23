@@ -113,10 +113,10 @@ def pendant(at, x, y, z, ceiling, shade, cord, kind='dome', glow=9.0, power=14):
     lamp(*at.point(x, y - 0.18, z), power, radius=0.08)
 
 
-def floor_lamp(at, metal, x, z, h=1.62, shade=None):
+def floor_lamp(at, metal, x, z, h=1.62):
     at.spin(metal, x, 0, z, [(0, 0), (0.15, 0), (0.15, 0.02), (0.012, 0.025)])
     at.tube(metal, (x, 0, z), (x, h, z), 0.011)
-    at.spin(shade or emit('#ffd9ab', 3.2), x, h - 0.24, z, [(0.2, 0), (0.155, 0.28)])
+    at.spin(emit('#ffd9ab', 3.2), x, h - 0.24, z, [(0.2, 0), (0.155, 0.28)])
     lamp(*at.point(x, h - 0.1, z), 16, radius=0.1)
 
 

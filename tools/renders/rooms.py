@@ -6,8 +6,8 @@ import math
 import random
 
 import furniture as f
-from kit import (Batch, Tree, asphalt, bpy, concrete, emit, fabric, fronds, glass, lamp, lawn, leaf, marble,
-                 material, oxide, place, plain, plaster, rgb, shrub, slabs, soil, terrazzo, to_blender, water, wood)
+from kit import (Batch, Tree, bpy, emit, fabric, fronds, glass, lamp, lawn, leaf, marble, material, place, plain,
+                 plaster, shrub, slabs, soil, to_blender, water, wood)
 
 
 @material('art')
@@ -19,9 +19,9 @@ def art(n, a, b, c, scale=1.3):
     return n.add('BsdfPrincipled', {'Base Color': color, 'Roughness': 0.9}).outputs[0]
 
 
-def style(**changes):
-    """Residence 01 is the default: pale stone, teak and linen."""
-    base = dict(
+def style():
+    """Pale stone, teak and linen."""
+    return dict(
         floor=slabs('#d3c8b6', '#ccc0ac', '#a89d89', 1.2, 1.2, 0.002, 0.28, vary=0.25),
         wall=plaster('#e6dfd2'),
         ceiling=plaster('#eeebe4', 0.05),
@@ -42,33 +42,6 @@ def style(**changes):
         art=art('#d9cfbd', '#54694f', '#b98a3e'),
         sun=(30, -70),
     )
-    base.update(changes)
-    return base
-
-
-def balcony(s, depth=1.7):
-    """Outside an upstairs window: a balcony, then treetops and neighbouring blocks."""
-    b = Batch('balcony')
-    x = -3.35 - depth / 2
-    b.box(slabs('#c9c2b4', '#bdb5a5', '#8d8574', 0.6, 0.6, 0.004, 0.6), x, -0.12, 0, depth + 1.2, 0.2, 9)
-    b.box(glass('#e4eeea', 1.5), x - depth / 2 - 0.4, 0.55, 0, 0.014, 1.05, 9)
-    b.box(s['frame'], x - depth / 2 - 0.4, 1.09, 0, 0.05, 0.04, 9)
-    b.finish()
-    rng = random.Random(2)
-    plants = [shrub(k, 0.4, 420, 0.16) for k in (1, 2)]
-    for i in range(6):
-        at = f.At(None, x - depth / 2 - 0.1, -3.4 + i * 1.25)
-        f.lathe(s['pot'], *at.point(0, -0.02, 0), [(0, 0), (0.16, 0), (0.22, 0.32), (0.18, 0.32), (0, 0.28)])
-        place(rng.choice(plants), at.x, 0.28, at.z, rng.uniform(0.7, 1.0), rng.uniform(0, 6))
-    canopy = [Tree(k, 9, 0.62, 5, 0.24, 46, 1.1, 0.24, foliage=leaf('#2c3f1c', '#74843d')) for k in (3, 8)]
-    for i in range(24):
-        canopy[i % 2].put(-13 - rng.uniform(0, 30), -8.6, -30 + i * 2.2, rng.uniform(0.8, 1.15), rng.uniform(0, 6))
-    far = Batch('far', bevel=0)
-    far.box(soil(), -180, -8.8, 0, 360, 0.3, 500)
-    for i in range(9):
-        height = rng.uniform(9, 17)
-        far.box(plaster(rng.choice(('#d9d2c4', '#cfc9bd', '#e2dccf'))), -58 - rng.uniform(0, 30), -8.8 + height / 2, -46 + i * 9, 9, height, 7)
-    far.finish()
 
 
 def garden(rng_seed=3, distance=7.0, wall=True, x=-1, foliage=('#33481f', '#86974a')):
@@ -132,16 +105,12 @@ def glazing(b, s, x, z0, z1, y0, y1, bays, rails=()):
         b.box(s['frame'], x, y, (z0 + z1) / 2, 0.09, 0.05, z1 - z0)
 
 
-def skirting(b, s, w, d):
-    b.box(s['wall'], w / 2 - 0.01, 0.05, 0, 0.02, 0.1, d)
-
-
-def living(s, tall=True, seed=3, upstairs=False):
-    w, d, h = 6.6, 7.6, 5.7 if tall else 3.05
+def living(s, seed=3):
+    w, d, h = 6.6, 7.6, 5.7
     b = Batch('living')
     shell(b, s, w, d, h, (-3.3, 2.9, 0, h - 0.35))
-    glazing(b, s, -w / 2 - 0.05, -3.3, 2.9, 0, h - 0.35, 5, (2.6,) if tall else ())
-    balcony(s) if upstairs else garden(seed)
+    glazing(b, s, -w / 2 - 0.05, -3.3, 2.9, 0, h - 0.35, 5, (2.6,))
+    garden(seed)
     b.box(s['feature'], -0.3, h / 2, -d / 2 + 0.03, 4.4, h, 0.08)
     at = f.At(b, 0, 0)
     # A low teak console with objects, under the stone wall.
@@ -152,13 +121,12 @@ def living(s, tall=True, seed=3, upstairs=False):
     f.vase(at, plain('#d8cfbf', 0.8), -1.25, 0.54, -d / 2 + 0.38, 0.24, 0.1)
     f.books(at, ('#a4482f', '#e0d9cb', '#33403a'), 0.4, 0.54, -d / 2 + 0.34)
     f.bowl(at, s['brass'], 0.95, 0.54, -d / 2 + 0.34, 0.15)
-    f.frame_art(at, s['art'], s['dark'], -0.3, 1.95 if tall else 1.7, -d / 2 + 0.09, 1.5, 1.15 if tall else 0.95)
-    if tall:
-        # The gallery that overlooks the room.
-        b.box(s['ceiling'], w / 2 - 0.75, 2.95, -0.2, 1.7, 0.3, d)
-        b.box(s['teak'], w / 2 - 0.75, 2.78, -0.2, 1.7, 0.04, d, grain=True)
-        b.box(glass('#e4eeea', 1.5), w / 2 - 1.56, 3.6, -0.2, 0.014, 1.0, d)
-        b.box(s['teak'], w / 2 - 1.56, 4.13, -0.2, 0.06, 0.05, d, grain=True)
+    f.frame_art(at, s['art'], s['dark'], -0.3, 1.95, -d / 2 + 0.09, 1.5, 1.15)
+    # The gallery that overlooks the room.
+    b.box(s['ceiling'], w / 2 - 0.75, 2.95, -0.2, 1.7, 0.3, d)
+    b.box(s['teak'], w / 2 - 0.75, 2.78, -0.2, 1.7, 0.04, d, grain=True)
+    b.box(glass('#e4eeea', 1.5), w / 2 - 1.56, 3.6, -0.2, 0.014, 1.0, d)
+    b.box(s['teak'], w / 2 - 1.56, 4.13, -0.2, 0.06, 0.05, d, grain=True)
     f.rug(f.At(b, -0.3, -0.35), s['rug'], 3.6, 2.9)
     f.sofa(f.At(b, 1.6, -0.35, -math.pi / 2), s['cloth'], s['dark'], 2.9, 1.0,
            ((s['accent'], -0.95), (s['second'], -0.45), (s['accent'], 1.0)))
@@ -168,23 +136,22 @@ def living(s, tall=True, seed=3, upstairs=False):
     f.low_table(table, s['top'], s['dark'], 1.35, 0.8, 0.33)
     f.books(table, ('#c9b489', '#445a4c'), -0.35, 0.355, 0.05)
     f.bowl(table, plain('#3c3a35', 0.6), 0.22, 0.355, -0.08)
-    f.potted_palm(at, -2.6, -d / 2 + 0.75, s['pot'], 5, 1.15 if tall else 0.92, 0.8)
-    f.floor_lamp(at, s['brass'], 2.55, -2.4, shade=s.get('shade'))
-    if tall:
-        for x, y, z in ((-0.5, 2.9, -0.3), (0.05, 3.35, -0.75), (0.2, 2.6, 0.2)):
-            f.pendant(at, x, y, z, h, s['brass'], s['frame'], 'globe', 5, 10)
+    f.potted_palm(at, -2.6, -d / 2 + 0.75, s['pot'], 5, 1.15, 0.8)
+    f.floor_lamp(at, s['brass'], 2.55, -2.4)
+    for x, y, z in ((-0.5, 2.9, -0.3), (0.05, 3.35, -0.75), (0.2, 2.6, 0.2)):
+        f.pendant(at, x, y, z, h, s['brass'], s['frame'], 'globe', 5, 10)
     f.drapes(at, s['drape'], -w / 2 + 0.16, 3.2, h - 0.2, 0.9)
     f.drapes(at, s['drape'], -w / 2 + 0.16, -3.45, h - 0.2, 0.55)
     b.finish()
-    return dict(eye=(2.15, 1.35, 3.55), target=(-0.75, 1.95 if tall else 1.35, -1.6), lens=19 if tall else 21, center=(-0.6, 1.5, 1.2))
+    return dict(eye=(2.15, 1.35, 3.55), target=(-0.75, 1.95, -1.6), lens=19)
 
 
-def kitchen(s, seed=6, table=True, upstairs=False):
+def kitchen(s, seed=6):
     w, d, h = 7.6, 5.6, 3.1
     b = Batch('kitchen', bevel=0.003)
     shell(b, s, w, d, h, (-1.9, 2.2, 0, 2.75))
     glazing(b, s, -w / 2 - 0.05, -1.9, 2.2, 0, 2.75, 4)
-    balcony(s) if upstairs else garden(seed)
+    garden(seed)
     at = f.At(b, 0, 0)
     back = -d / 2
     # Tall units, worktop run and open shelf.
@@ -219,32 +186,30 @@ def kitchen(s, seed=6, table=True, upstairs=False):
     for x in (-1.15, -0.3, 0.55):
         f.stool(f.At(b, x, 0.22), s['teak'], s['frame'])
         f.pendant(at, x, 1.95, -0.55, h, s['frame'] if x else s['brass'], s['frame'], 'dome', 9, 12)
-    if table:
-        t = f.At(b, -2.35, 1.35, 0.0)
-        t.box(s['teak'], 0, 0.735, 0, 1.0, 0.04, 1.9, True)
-        for x in (-0.38, 0.38):
-            for z in (-0.8, 0.8):
-                t.tube(s['teak'], (x, 0, z), (x * 0.94, 0.72, z * 0.94), 0.02, 0.03)
-        for side in (-1, 1):
-            for z in (-0.48, 0.42):
-                f.dining_chair(f.At(b, -2.35 + side * 0.72, 1.35 + z, -side * math.pi / 2), s['teak'], s['accent'])
-        f.vase(t, plain('#cfc8ba', 0.6), 0, 0.76, 0.1, 0.24, 0.09)
-        place(shrub(9, 0.2, 70, 0.14, leaf('#50703a', '#a2b56a'), 2.2), -2.35, 1.0, 1.45)
+    t = f.At(b, -2.35, 1.35, 0.0)
+    t.box(s['teak'], 0, 0.735, 0, 1.0, 0.04, 1.9, True)
+    for x in (-0.38, 0.38):
+        for z in (-0.8, 0.8):
+            t.tube(s['teak'], (x, 0, z), (x * 0.94, 0.72, z * 0.94), 0.02, 0.03)
+    for side in (-1, 1):
+        for z in (-0.48, 0.42):
+            f.dining_chair(f.At(b, -2.35 + side * 0.72, 1.35 + z, -side * math.pi / 2), s['teak'], s['accent'])
+    f.vase(t, plain('#cfc8ba', 0.6), 0, 0.76, 0.1, 0.24, 0.09)
+    place(shrub(9, 0.2, 70, 0.14, leaf('#50703a', '#a2b56a'), 2.2), -2.35, 1.0, 1.45)
     b.finish()
-    return dict(eye=(2.95, 1.4, 2.6), target=(-0.75, 1.22, -1.5), lens=20, center=(0.6, 1.5, 1.4))
+    return dict(eye=(2.95, 1.4, 2.6), target=(-0.75, 1.22, -1.5), lens=20)
 
 
-def bedroom(s, screens=True, seed=8, upstairs=False):
+def bedroom(s, seed=8):
     w, d, h = 5.6, 5.4, 3.0
     b = Batch('bedroom')
     shell(b, s, w, d, h, (-2.0, 1.9, 0, 2.7))
     glazing(b, s, -w / 2 - 0.05, -2.0, 1.9, 0, 2.7, 4)
-    balcony(s) if upstairs else garden(seed, 6.5)
-    if screens:
-        # The teak fins on the facade, seen from inside.
-        for i in range(12):
-            b.box(s['teak'], -w / 2 - 1.15, 1.4, -2.3 + i * 0.235, 0.34, 3.1, 0.07, 0.12, True)
-        b.box(s['feature'], -w / 2 - 0.75, -0.08, 0, 1.3, 0.14, 6)
+    garden(seed, 6.5)
+    # The teak fins on the facade, seen from inside.
+    for i in range(12):
+        b.box(s['teak'], -w / 2 - 1.15, 1.4, -2.3 + i * 0.235, 0.34, 3.1, 0.07, 0.12, True)
+    b.box(s['feature'], -w / 2 - 0.75, -0.08, 0, 1.3, 0.14, 6)
     at = f.At(b, 0.35, 0)
     back = -d / 2
     for i in range(21):
@@ -268,7 +233,7 @@ def bedroom(s, screens=True, seed=8, upstairs=False):
     f.drapes(f.At(b, 0, 0), s['drape'], -w / 2 + 0.14, 2.2, 2.9, 0.75)
     f.drapes(f.At(b, 0, 0), s['drape'], -w / 2 + 0.14, -2.1, 2.9, 0.5)
     b.finish()
-    return dict(eye=(2.45, 1.35, 2.55), target=(-0.35, 1.05, -1.4), lens=20, center=(0.4, 1.45, 1.5))
+    return dict(eye=(2.45, 1.35, 2.55), target=(-0.35, 1.05, -1.4), lens=20)
 
 
 def bath(s, seed=4):
@@ -296,11 +261,10 @@ def bath(s, seed=4):
     f.potted_palm(at, -1.6, 0.55, s['pot'], 17, 0.8, 0.5)
     f.potted_shrub(at, 0.95, back + 0.4, s['pot'], 3, 0.34)
     b.finish()
-    return dict(eye=(1.0, 1.4, 2.05), target=(-0.35, 1.1, -1.4), lens=19, center=(0.2, 1.4, 0.8))
+    return dict(eye=(1.0, 1.4, 2.05), target=(-0.35, 1.1, -1.4), lens=19)
 
 
-def courtyard(s, seed=5, enclosed=False):
-    """`enclosed` adds the wall behind the camera, for views that look all the way round."""
+def courtyard(s, seed=5):
     b = Batch('court', bevel=0.008)
     w, d, h = 6.4, 7.0, 6.4
     paving = s.get('paving', slabs('#b9ae9b', '#a99e8b', '#6f6757', 0.9, 0.6, 0.012, 0.75, 0.5))
@@ -317,15 +281,6 @@ def courtyard(s, seed=5, enclosed=False):
     for z in (-2.2, 0.2, 2.4):
         b.box(emit('#ffcf94', 10), w / 2 + 1.7, 2.98, z, 0.1, 0.02, 0.1)
         lamp(w / 2 + 1.7, 2.7, z, 22)
-    if enclosed:
-        b.box(s['wall'], 1.7, 1.65, d / 2 + 2.05, w + 4.2, 3.3, 0.2)
-        for i in range(15):
-            b.box(s['teak'], -1.6 + i * 0.085, 1.15, d / 2 + 1.92, 0.06, 2.3, 0.05, grain=True)
-        b.box(s['feature'], 1.7, 0.2, d / 2 + 1.65, 3.4, 0.4, 0.55)
-        b.box(soil('#2c2419', '#4a3b28'), 1.7, 0.4, d / 2 + 1.65, 3.2, 0.04, 0.4)
-        for i in range(8):
-            for mesh in fronds(5 + i % 2, 15, 0.7, 0.2, 0.55):
-                place(mesh, 0.3 + i * 0.4, 0.4, d / 2 + 1.65, 0.6 + 0.1 * (i % 3), i * 1.3)
     # Water channel, planter and the champa tree.
     b.box(s['dark'] if 'basin' not in s else s['basin'], -w / 2 + 0.75, 0.12, -0.6, 1.1, 0.24, 5.2)
     b.box(water(), -w / 2 + 0.75, 0.235, -0.6, 0.94, 0.03, 5.04)
@@ -355,7 +310,7 @@ def courtyard(s, seed=5, enclosed=False):
         bench.box(s['feature'], x, 0.19, 0, 0.18, 0.38, 0.4)
     bench.soft(s['accent'], -0.55, 0.56, -0.05, 0.5, 0.2, 0.36, 4)
     b.finish()
-    return dict(eye=(1.55, 1.5, 6.0), target=(-0.2, 2.3, -1.5), lens=22, center=(1.2, 1.6, 2.2), sky=(52, -60))
+    return dict(eye=(1.55, 1.5, 6.0), target=(-0.2, 2.3, -1.5), lens=22, sky=(52, -60))
 
 
 def terrace(s, seed=2):
@@ -402,73 +357,7 @@ def terrace(s, seed=2):
     for x in (-2.4, -0.8, 0.8, 2.4):
         f.pendant(at, x, 2.32, -0.6, 2.95, s['brass'], s['frame'], 'globe', 5, 12)
     b.finish()
-    return dict(eye=(1.9, 1.5, 4.2), target=(-0.25, 1.35, -2.4), lens=22, center=(0.2, 1.5, 0.8), sky=(2.2, 160))
+    return dict(eye=(1.9, 1.5, 4.2), target=(-0.25, 1.35, -2.4), lens=22, sky=(2.2, 160))
 
 
 # ---- Palettes ------------------------------------------------------------
-
-def residence_01():
-    return style()
-
-
-def residence_02():
-    """Darker and cooler: Kota stone, walnut and indigo."""
-    return style(
-        floor=slabs('#77807a', '#6b746e', '#4f5651', 1.2, 0.6, 0.002, 0.25, vary=0.3),
-        feature=concrete('#b3aea4'),
-        teak=wood('#3a2416', '#6f4a2e'),
-        top=marble('#3b3d3b', '#a8a49a'),
-        cloth=fabric('#a9a597'),
-        accent=fabric('#2f4260'),
-        second=fabric('#b5653a'),
-        shade=fabric('#b5653a'),  # a pale one vanishes against the sunlit wall
-        rug=fabric('#8f8b80', 60),
-        drape=fabric('#d4d0c5'),
-        art=art('#c9c3b4', '#2f4260', '#b5653a', 1.7),
-        sun=(24, -62),
-    )
-
-
-def brick_house():
-    return style(
-        floor=terrazzo('#d6d1c6'),
-        feature=slabs('#a4573a', '#8c4630', '#b9ab98', 0.23, 0.075, 0.01, 0.85, 0.5, 0.35),
-        teak=wood('#6b4526', '#b98552'),
-        top=terrazzo('#e6e2d9'),
-        cloth=fabric('#dcd4c4'),
-        accent=fabric('#3f5f57'),
-        second=fabric('#c99a3c'),
-        rug=fabric('#c8bfac', 60),
-        art=art('#e3dccd', '#a4573a', '#3f5f57', 1.1),
-        sun=(38, -58),
-    )
-
-
-def verandah_house():
-    return style(
-        floor=oxide(),
-        wall=plaster('#efeadf'),
-        feature=plaster('#efeadf'),
-        teak=wood('#3f2514', '#7d4f2e'),
-        cloth=fabric('#e8e1d3'),
-        accent=fabric('#7f9172'),
-        second=fabric('#d2a03a'),
-        rug=fabric('#d9cfba', 60),
-        art=art('#efe8da', '#7f9172', '#a5402c', 1.5),
-        sun=(28, -74),
-    )
-
-
-def apartment():
-    return style(
-        floor=wood('#8a6a4a', '#bd9871', 0.35),
-        wall=plaster('#f0eee9'),
-        feature=plaster('#aab3a6'),
-        teak=wood('#8a6844', '#c9a47a'),
-        cloth=fabric('#8fa09a'),
-        accent=fabric('#d7a63c'),
-        second=fabric('#e6ddcb'),
-        rug=fabric('#dcd5c6', 60),
-        art=art('#f0ebe0', '#d7a63c', '#6f8a86', 0.9),
-        sun=(34, -66),
-    )

@@ -5,7 +5,6 @@ dist/
 .vscode/
 *.log
 .DS_Store
-.ssr/
 .claude/
 __pycache__/
 /renders/

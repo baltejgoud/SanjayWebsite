@@ -1,24 +1,310 @@
 <!doctype html>
-<html lang="en-IN" id="top">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
-    <!-- Kept inline: read from the stylesheet, this can arrive too late and the browser drops the page transition. -->
-    <style>
-      @view-transition {
-        navigation: auto;
-      }
-    </style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffc917" />
-    <link rel="icon" href="%BASE_URL%mark.svg" type="image/svg+xml" />
+    <title>Sanjay Estates: two houses in Bolarum, Secunderabad</title>
+    <meta name="description" content="Sanjay Estates is building two independent four-bedroom houses near Bolarum Railway Gate, Secunderabad. Watch one go up as you scroll, then walk through its rooms." />
+    <meta name="theme-color" content="#e4e8ea" />
+    <link rel="canonical" href="https://baltejgoud.github.io/SanjayWebsite/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:site_name" content="Sanjay Estates" />
+    <meta property="og:title" content="Two houses in Bolarum, Secunderabad" />
+    <meta property="og:description" content="Watch one go up as you scroll, then walk through its rooms." />
+    <meta property="og:url" content="https://baltejgoud.github.io/SanjayWebsite/" />
+    <meta property="og:image" content="https://baltejgoud.github.io/SanjayWebsite/images/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
     <link rel="preload" href="/src/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <!--head-->
-    <script type="speculationrules">
-      { "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "HomeAndConstructionBusiness",
+        "name": "Sanjay Estates",
+        "url": "https://baltejgoud.github.io/SanjayWebsite/",
+        "image": "https://baltejgoud.github.io/SanjayWebsite/images/share.jpg",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Near Bolarum Railway Gate",
+          "addressLocality": "Secunderabad",
+          "addressRegion": "Telangana",
+          "addressCountry": "IN"
+        }
+      }
     </script>
+    <script>
+      // The scroll film needs WebGL. Without it, or when the visitor asks for less motion, the page shows pictures instead.
+      if (window.WebGL2RenderingContext && matchMedia('(prefers-reduced-motion: no-preference)').matches) document.documentElement.dataset.film = 'on'
+    </script>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <div id="root"><!--app--></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <a class="skip" href="#houses">Skip to the two houses</a>
+    <header>
+      <a class="logo" href="#top">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 42V14L21 5V42H3ZM21 16L39 7V42H21M9 42V18L15 15V42M27 42V20L33 17V42M39 20L45 17V42H39" /></svg>
+        Sanjay Estates
+      </a>
+      <a class="visit" href="#visit">Visit the plot</a>
+    </header>
+
+    <!-- The house, cut through the middle. Each room below lights up its own part. -->
+    <svg hidden>
+      <symbol id="cut" viewBox="0 0 120 74">
+        <path d="M2 72H118M6 72V26H44V72M44 52H114V72M70 52V72M70 52V26H114V52M94 52V26M6 26V20M44 26V20M6 12H44M8 12V26M42 12V26" />
+      </symbol>
+    </svg>
+
+    <main id="top">
+      <div class="film">
+        <div class="stage" aria-hidden="true">
+          <canvas></canvas>
+          <p class="level" hidden><i></i><b></b></p>
+        </div>
+
+        <section class="open" data-scene="open">
+          <div class="frame">
+            <div class="words">
+              <h1>Two houses in Bolarum</h1>
+              <p>Sanjay Estates is building a pair of homes near Bolarum Railway Gate, Secunderabad. Scroll to watch one go up, then walk inside.</p>
+              <button class="play" type="button">Play the 3D walk-through</button>
+            </div>
+          </div>
+          <picture>
+            <source type="image/avif" srcset="/images/street-golden-800.avif 800w, /images/street-golden-1200.avif 1200w, /images/street-golden-1920.avif 1920w" sizes="100vw" />
+            <img src="/images/street-golden-1200.webp" srcset="/images/street-golden-800.webp 800w, /images/street-golden-1200.webp 1200w, /images/street-golden-1920.webp 1920w" sizes="100vw" width="1920" height="1200" loading="lazy" alt="Two modern houses in pale stone and teak, side by side on a quiet street in evening sun" />
+          </picture>
+        </section>
+
+        <section data-scene="plot">
+          <div class="frame">
+            <div class="words">
+              <h2>The builder and the plot</h2>
+              <p>These two houses are all Sanjay Estates is building right now. Each one stands alone on its own 2,850 sq ft plot, marked out here in yellow string.</p>
+            </div>
+          </div>
+          <picture>
+            <source type="image/avif" srcset="/images/build-plot-1200.avif" />
+            <img src="/images/build-plot-1200.webp" width="1200" height="750" loading="lazy" alt="A line drawing of the house on its plot, with yellow string around the edge" />
+          </picture>
+        </section>
+
+        <section class="long" data-scene="frame">
+          <div class="frame">
+            <div class="words">
+              <h2>Stone and concrete first</h2>
+              <p>A stone plinth anchors the columns. The floor slabs reach out past them, so each storey shades the one beneath.</p>
+              <dl>
+                <dt>Board-formed concrete</dt>
+                <dd>Cast against timber boards, so the grain of the wood stays in the surface.</dd>
+              </dl>
+            </div>
+            <span class="pin" aria-hidden="true" data-at="-13.3,1.55,1">Board-formed concrete</span>
+          </div>
+          <picture>
+            <source type="image/avif" srcset="/images/build-frame-1200.avif" />
+            <img src="/images/build-frame-1200.webp" width="1200" height="750" loading="lazy" alt="The house half built: stone and concrete up to the first floor, the rest still a drawing" />
+          </picture>
+        </section>
+
+        <section class="long" data-scene="skin">
+          <div class="frame">
+            <div class="words">
+              <h2>Then the teak and the glass</h2>
+              <dl>
+                <dt>Burma teak louvres</dt>
+                <dd>Upright fins that filter the sun across the balcony.</dd>
+                <dt>Double-glazed acoustic glass</dt>
+                <dd>Two panes with a gap between them, to keep the street quiet.</dd>
+              </dl>
+            </div>
+            <span class="pin" aria-hidden="true" data-at="-2.6,6.6,5.8">Teak louvres</span>
+            <span class="pin" aria-hidden="true" data-at="-8.4,6.9,4.5">Acoustic glass</span>
+          </div>
+          <picture>
+            <source type="image/avif" srcset="/images/build-skin-1200.avif" />
+            <img src="/images/build-skin-1200.webp" width="1200" height="750" loading="lazy" alt="Teak screens and glass in place on both floors" />
+          </picture>
+        </section>
+
+        <section class="long room" data-scene="pair">
+          <div class="frame">
+            <div class="words">
+              <h2>And its twin next door</h2>
+              <p>The second house is a mirror image of the first. One faces east, the other west, and a single wall runs between the two plots.</p>
+              <p>Now go in through the glass.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="room" data-scene="living">
+          <div class="frame">
+            <div class="words">
+              <svg class="cut" viewBox="0 0 120 74" aria-hidden="true"><path d="M6 26H44V72H6Z" /><use href="#cut" /></svg>
+              <h2>Living room</h2>
+              <p>The ceiling is 6.2 m up, two full storeys, so daylight reaches the back wall.</p>
+            </div>
+            <span class="pin" aria-hidden="true" data-at="0.13,0.3">Acoustic glass</span>
+            <span class="pin" aria-hidden="true" data-at="0.8,0.22">Teak ceiling</span>
+          </div>
+          <picture>
+            <source type="image/avif" srcset="/images/r01-living-800.avif 800w, /images/r01-living-1440.avif 1440w" sizes="100vw" />
+            <img src="/images/r01-living-800.webp" srcset="/images/r01-living-800.webp 800w, /images/r01-living-1440.webp 1440w" sizes="100vw" width="1440" height="960" loading="lazy" alt="A two-storey living room with a wall of glass onto a garden, a pale sofa and green armchairs" />
+          </picture>
+        </section>
+
+        <section class="room" data-scene="courtyard">
+          <div class="frame">
+            <div class="words">
+              <svg class="cut" viewBox="0 0 120 74" aria-hidden="true"><path d="M44 52H70V72H44Z" /><use href="#cut" /></svg>
+              <h2>Courtyard</h2>
+              <p>A private garden, 3.0 × 3.6 m, open to the sky in the middle of the house. It draws air through both floors.</p>
+            </div>
+          </div>
+          <picture>
+            <source type="image/avif" srcset="/images/r01-courtyard-800.avif 800w, /images/r01-courtyard-1440.avif 1440w" sizes="100vw" />
+            <img src="/images/r01-courtyard-800.webp" srcset="/images/r01-courtyard-800.webp 800w, /images/r01-courtyard-1440.webp 1440w" sizes="100vw" width="1440" height="960" loading="lazy" alt="A paved courtyard with a small tree in a stone planter, open to a blue sky" />
+          </picture>
+        </section>
+
+        <section class="room" data-scene="kitchen">
+          <div class="frame">
+            <div class="words">
+              <svg class="cut" viewBox="0 0 120 74" aria-hidden="true"><path d="M70 52H114V72H70Z" /><use href="#cut" /></svg>
+              <h2>Kitchen and dining</h2>
+              <dl>
+                <dt>Italian Statuario marble</dt>
+                <dd>Pale stone with fine grey veins, on the island, the worktop and the wall behind it.</dd>
+              </dl>
+            </div>
+            <span class="pin" aria-hidden="true" data-at="0.46,0.59">Statuario marble</span>
+            <span class="pin" aria-hidden="true" data-at="0.86,0.5">Teak</span>
+          </div>
+          <picture>
+            <source type="image/avif" srcset="/images/r01-kitchen-800.avif 800w, /images/r01-kitchen-1440.avif 1440w" sizes="100vw" />
+            <img src="/images/r01-kitchen-800.webp" srcset="/images/r01-kitchen-800.webp 800w, /images/r01-kitchen-1440.webp 1440w" sizes="100vw" width="1440" height="960" loading="lazy" alt="A kitchen with a marble island, teak cupboards and a dining table beside tall windows" />
+          </picture>
+        </section>
+
+        <section class="room" data-scene="bedroom">
+          <div class="frame">
+            <div class="words">
+              <svg class="cut" viewBox="0 0 120 74" aria-hidden="true"><path d="M70 26H94V52H70Z" /><use href="#cut" /></svg>
+              <h2>Main bedroom</h2>
+              <p>One of four. The teak screen outside shades the glass, and the balcony behind it is 1.8 m deep.</p>
+            </div>
+            <span class="pin" aria-hidden="true" data-at="0.24,0.42">Teak louvres</span>
+          </div>
+          <picture>
+            <source type="image/avif" srcset="/images/r01-bedroom-800.avif 800w, /images/r01-bedroom-1440.avif 1440w" sizes="100vw" />
+            <img src="/images/r01-bedroom-800.webp" srcset="/images/r01-bedroom-800.webp 800w, /images/r01-bedroom-1440.webp 1440w" sizes="100vw" width="1440" height="960" loading="lazy" alt="A bedroom with a teak-panelled wall, a low bed and upright timber fins outside the window" />
+          </picture>
+        </section>
+
+        <section class="room" data-scene="bath">
+          <div class="frame">
+            <div class="words">
+              <svg class="cut" viewBox="0 0 120 74" aria-hidden="true"><path d="M94 26H114V52H94Z" /><use href="#cut" /></svg>
+              <h2>Main bathroom</h2>
+              <p>A deep tub beside a full-height window, with stone on the walls and planting outside for privacy.</p>
+            </div>
+          </div>
+          <picture>
+            <source type="image/avif" srcset="/images/r01-bath-800.avif 800w, /images/r01-bath-1440.avif 1440w" sizes="100vw" />
+            <img src="/images/r01-bath-800.webp" srcset="/images/r01-bath-800.webp 800w, /images/r01-bath-1440.webp 1440w" sizes="100vw" width="1440" height="960" loading="lazy" alt="A stone bathroom with a freestanding tub, plants and sunlight through leaves" />
+          </picture>
+        </section>
+
+        <section class="room" data-scene="deck">
+          <div class="frame">
+            <div class="words">
+              <svg class="cut" viewBox="0 0 120 74" aria-hidden="true"><path d="M8 12H42V26H8Z" /><use href="#cut" /></svg>
+              <h2>Sky deck</h2>
+              <p>A 24 m² open-air lounge on the roof, under slatted teak. Stay up here until the sun goes down.</p>
+            </div>
+            <span class="pin" aria-hidden="true" data-at="0.62,0.14">Teak pergola</span>
+          </div>
+          <picture>
+            <source type="image/avif" srcset="/images/r01-terrace-800.avif 800w, /images/r01-terrace-1440.avif 1440w" sizes="100vw" />
+            <img src="/images/r01-terrace-800.webp" srcset="/images/r01-terrace-800.webp 800w, /images/r01-terrace-1440.webp 1440w" sizes="100vw" width="1440" height="960" loading="lazy" alt="A roof terrace at sunset with sofas under a slatted timber pergola" />
+          </picture>
+        </section>
+
+        <section class="room" data-scene="night">
+          <div class="frame">
+            <div class="words">
+              <h2>Home, after dark</h2>
+              <p>Light traces the roofline and leads the way back to the gate.</p>
+            </div>
+          </div>
+          <picture>
+            <source type="image/avif" srcset="/images/street-night-800.avif 800w, /images/street-night-1200.avif 1200w, /images/street-night-1920.avif 1920w" sizes="100vw" />
+            <img src="/images/street-night-800.webp" srcset="/images/street-night-800.webp 800w, /images/street-night-1200.webp 1200w, /images/street-night-1920.webp 1920w" sizes="100vw" width="1920" height="1200" loading="lazy" alt="Both houses at night with warm light in every window" />
+          </picture>
+        </section>
+      </div>
+
+      <section class="houses" id="houses">
+        <h2>The two houses</h2>
+        <div class="pair">
+          <article>
+            <picture>
+              <source type="image/avif" srcset="/images/r01-gate-800.avif 800w, /images/r01-gate-1440.avif 1440w" sizes="(width >= 48rem) 50vw, 100vw" />
+              <img src="/images/r01-gate-800.webp" srcset="/images/r01-gate-800.webp 800w, /images/r01-gate-1440.webp 1440w" sizes="(width >= 48rem) 50vw, 100vw" width="1440" height="960" loading="lazy" alt="Residence 01 from the street, with its gate and garden wall" />
+            </picture>
+            <h3>Residence 01</h3>
+            <dl>
+              <div><dt>Faces</dt><dd>East</dd></div>
+              <div><dt>Built-up area</dt><dd>3,640 sq ft</dd></div>
+              <div><dt>Plot</dt><dd>2,850 sq ft</dd></div>
+              <div><dt>Bedrooms</dt><dd>4</dd></div>
+              <div><dt>Covered parking</dt><dd>2 cars</dd></div>
+              <div><dt>Lift</dt><dd>Space provided</dd></div>
+            </dl>
+          </article>
+          <article>
+            <picture>
+              <source type="image/avif" srcset="/images/r02-gate-800.avif 800w, /images/r02-gate-1440.avif 1440w" sizes="(width >= 48rem) 50vw, 100vw" />
+              <img src="/images/r02-gate-800.webp" srcset="/images/r02-gate-800.webp 800w, /images/r02-gate-1440.webp 1440w" sizes="(width >= 48rem) 50vw, 100vw" width="1440" height="960" loading="lazy" alt="Residence 02 from the street, with its gate and garden wall" />
+            </picture>
+            <h3>Residence 02</h3>
+            <dl>
+              <div><dt>Faces</dt><dd>West</dd></div>
+              <div><dt>Built-up area</dt><dd>3,590 sq ft</dd></div>
+              <div><dt>Plot</dt><dd>2,850 sq ft</dd></div>
+              <div><dt>Bedrooms</dt><dd>4</dd></div>
+              <div><dt>Covered parking</dt><dd>2 cars</dd></div>
+              <div><dt>Lift</dt><dd>Space provided</dd></div>
+            </dl>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- The sign borrows its form from Indian station boards: yellow enamel, black letters, three scripts. -->
+    <footer id="visit">
+      <div class="board" aria-hidden="true">
+        <span lang="te">సంజయ్ ఎస్టేట్స్</span>
+        <span lang="hi">संजय एस्टेट्स</span>
+        <span>Sanjay Estates</span>
+      </div>
+      <div class="details">
+        <div>
+          <h2>Visit the plot</h2>
+          <address>Near Bolarum Railway Gate, Secunderabad, Telangana</address>
+          <a href="https://www.google.com/maps/search/?api=1&query=17.5337%2C78.5153" target="_blank" rel="noopener">Open in Google Maps</a>
+        </div>
+        <div>
+          <h2>Call Sanjay Estates</h2>
+          <!-- Replace this line with: <a href="tel:+91XXXXXXXXXX">+91 XXXXX XXXXX</a> -->
+          <p>Phone number to be added</p>
+        </div>
+      </div>
+      <p class="note">Pictures are computer-generated views. Sizes, materials and finishes are concept details and may change.</p>
+    </footer>
   </body>
 </html>

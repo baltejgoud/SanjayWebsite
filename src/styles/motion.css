@@ -1,0 +1,88 @@
+/* Pages cross-fade, and a home's photograph grows into its own page. The opt-in is inline in index.html. */
+::view-transition-group(*) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .veil[data-state='open'] {
+    animation: fade 0.3s;
+  }
+  .sheet[data-state='open'] {
+    animation: slide 0.45s var(--ease);
+  }
+  .menu[data-state='open'] {
+    animation: drop 0.4s var(--ease);
+  }
+  /* Driven by scrolling. Browsers without support show everything in place. */
+  @supports (animation-timeline: view()) {
+    .section-head > *,
+    .agent-text > *,
+    .quotes figure,
+    .rise {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    .agent > picture img,
+    .page-photo img {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 70%;
+    }
+    .board > * {
+      animation: gather linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slide {
+  from {
+    translate: 100%;
+  }
+}
+@keyframes drop {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0.15;
+    translate: 0 2.5rem;
+  }
+}
+@keyframes settle {
+  from {
+    scale: 1.12;
+  }
+}
+@keyframes gather {
+  from {
+    font-stretch: 75%;
+    letter-spacing: 0.08em;
+  }
+}

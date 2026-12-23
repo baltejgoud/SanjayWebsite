@@ -1,21 +1,13 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
-export default defineConfig({
-  base: './',
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+import { site } from './src/content/site'
+
+export default defineConfig(({ isSsrBuild, isPreview }) => ({
+  // The folder the site is served from, so https://name.github.io/folder and https://www.example.com both work.
+  base: new URL(site.url + '/').pathname,
+  // Built pages are separate files. The dev server sends every address to index.html instead.
+  appType: isPreview ? 'mpa' : 'spa',
   plugins: [react(), tailwind()],
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes('/three/build/three.core')) return 'three-core'
-          if (id.includes('/three/build/three.module')) return 'three-renderer'
-          if (id.includes('/@react-three/fiber/')) return 'fiber'
-          if (id.includes('/node_modules/postprocessing/')) return 'effects'
-          if (id.includes('/node_modules/gsap/')) return 'gsap'
-          if (id.includes('/node_modules/react-dom/')) return 'react-dom'
-        },
-      },
-    },
-  },
-})
+  build: isSsrBuild ? { copyPublicDir: false } : { manifest: true },
+}))

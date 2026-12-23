@@ -1,0 +1,219 @@
+.field {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.field label,
+.visits legend,
+.chips legend {
+  font-weight: 600;
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.65rem 0.9rem;
+  border: 1.5px solid #81878c;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--color-ink);
+  font-size: 1.0625rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field textarea {
+  resize: vertical;
+}
+.field :is(input, select, textarea):hover {
+  border-color: var(--color-ink);
+}
+.field :is(input, select, textarea):focus-visible {
+  border-color: var(--color-ink);
+  outline: none;
+  box-shadow: 0 0 0 1.5px var(--color-ink), 0 0 0 5px var(--color-board);
+}
+.field p {
+  color: var(--color-slate);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.field[data-invalid] :is(input, select, textarea) {
+  border-color: var(--color-alert);
+}
+.field[data-invalid] p,
+.form-error {
+  color: var(--color-alert);
+  font-weight: 500;
+}
+.pair {
+  display: grid;
+  gap: 1.25rem;
+}
+@media (width >= 34rem) {
+  .pair {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+}
+.enquiry,
+.sheet form {
+  display: grid;
+  gap: 1.5rem;
+}
+.enquiry > .button,
+.sheet form > .button {
+  justify-self: start;
+}
+.chips > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+.chips input,
+.segments input {
+  position: absolute;
+  opacity: 0;
+}
+.chips label {
+  position: relative;
+}
+.chips span {
+  display: block;
+  padding: 0.6rem 1rem;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #81878c;
+  font-weight: 500;
+  line-height: 1.45;
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+.chips label:hover span {
+  box-shadow: inset 0 0 0 1.5px var(--color-ink);
+}
+.chips input:checked + span {
+  background: var(--color-board);
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+.chips input:focus-visible + span,
+.segments input:focus-visible + span {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+.segments {
+  display: inline-flex;
+  border-radius: 4px;
+  background: var(--color-granite);
+}
+.segments label {
+  position: relative;
+}
+.segments span {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border-radius: 4px;
+  font-weight: 600;
+  transition: background-color 0.25s, color 0.25s;
+}
+.segments svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.segments input:checked + span {
+  background: var(--color-ink);
+  color: #fff;
+}
+
+.veil {
+  position: fixed;
+  z-index: 70;
+  inset: 0;
+  background: rgb(15 26 48 / 0.6);
+}
+.sheet {
+  position: fixed;
+  z-index: 71;
+  inset: 0 0 0 auto;
+  width: min(100%, 38rem);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+}
+.sheet h2 {
+  padding-right: 3.5rem;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+}
+.sheet-close {
+  position: absolute;
+  z-index: 1;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.visits {
+  display: grid;
+  gap: 0.75rem;
+}
+.visits legend {
+  margin-bottom: 0.5rem;
+}
+.visit {
+  padding: 1rem;
+  border-radius: 4px;
+  background: var(--color-granite);
+  transition: background-color 0.3s, color 0.3s;
+}
+.visit[data-slot='day'][data-on] {
+  background: var(--color-board);
+}
+.visit[data-slot='night'][data-on] {
+  background: var(--color-night);
+  color: #fff;
+}
+.visit-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2rem;
+  font-weight: 600;
+}
+.visit-toggle input {
+  width: 1.35rem;
+  height: 1.35rem;
+  accent-color: var(--color-ink);
+}
+.visit[data-slot='night'] input[type='checkbox'] {
+  accent-color: var(--color-board);
+}
+.visit .pair {
+  margin-top: 0.9rem;
+}
+.visit[data-slot='night'][data-on] .field[data-invalid] p {
+  color: #ffb4ab;
+}
+.done {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+}
+.done:focus {
+  outline: none;
+}
+.done > svg {
+  width: 3rem;
+  height: 3rem;
+  padding: 0.6rem;
+  border-radius: 50%;
+  background: var(--color-board);
+}
+.done .facts {
+  width: 100%;
+}

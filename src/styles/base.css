@@ -1,0 +1,66 @@
+html {
+  scroll-padding-top: calc(var(--header) + 1rem);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  text-wrap: balance;
+}
+h1,
+h2 {
+  font-stretch: 88%;
+  line-height: 1;
+  letter-spacing: -0.012em;
+}
+h1 {
+  font-size: var(--display);
+}
+h2 {
+  font-size: var(--title);
+}
+h3 {
+  font-size: var(--subtitle);
+  line-height: 1.15;
+}
+p {
+  text-wrap: pretty;
+}
+address {
+  font-style: normal;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--color-board);
+  color: var(--color-ink);
+}
+button,
+summary,
+label:has(input),
+select {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+picture {
+  display: block;
+}
+img {
+  width: 100%;
+  height: auto;
+}

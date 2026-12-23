@@ -1,9 +1,22 @@
-import { createRoot } from 'react-dom/client'
-import '@fontsource/instrument-serif/latin-400.css'
-import '@fontsource/instrument-serif/latin-400-italic.css'
-import '@fontsource-variable/inter/wght.css'
-import '@fontsource/jetbrains-mono/latin-400.css'
-import 'lenis/dist/lenis.css'
-import './styles.css'
-import App from './App'
-createRoot(document.getElementById('root')!).render(<App />)
+import { StrictMode } from 'react'
+import { createRoot, hydrateRoot } from 'react-dom/client'
+import { App } from './app/App'
+import { findRoute } from './app/routes'
+import { fromLocation } from './lib/url'
+import './styles/index.css'
+
+const root = document.getElementById('root')!
+const route = findRoute(fromLocation(location.pathname))
+const { default: Page } = await route.load()
+const app = (
+  <StrictMode>
+    <App route={route} Page={Page} />
+  </StrictMode>
+)
+
+// Built pages arrive as finished HTML. The dev server sends an empty one.
+if (root.firstElementChild) hydrateRoot(root, app)
+else {
+  document.title = route.title
+  createRoot(root).render(app)
+}

@@ -1,41 +1,81 @@
-# The Bolarum Two
+# Sanjay Estates
 
-An interactive, frontend-only architectural concept for Sanjay Estates in Bolarum, Hyderabad. The site goes from a street-level view through four stages of construction into an orbitable architectural model. Plans, connectivity, materials and a private visit preview follow.
+The website of Sanjay Estates, a property agency in north Hyderabad. Visitors can buy, sell, rent, get a valuation or ask for advice, and every home is shown by day and after dark.
 
-## Run locally
+Live site: https://baltejgoud.github.io/SanjayWebsite/
 
-Use Node.js 22.12+ or 24 with npm. From the project directory run
+## Before you share it
+
+These are placeholders. All but the prices and portrait are in [`src/content/site.ts`](src/content/site.ts), marked `REPLACE`.
+
+| What | Where | Until then |
+| --- | --- | --- |
+| Phone and email | `phone`, `email` | Shown with a "Placeholder" label and not clickable |
+| Telangana RERA agent number | `rera` | The footer says it is still to be added |
+| Where forms are sent | `enquiryEndpoint` | Forms check what is typed, then say that nothing was sent |
+| Client quotes | `testimonials` | Three samples, labelled as samples |
+| Prices of the two Bolarum houses | [`src/content/homes/bolarum.ts`](src/content/homes/bolarum.ts), `price` and `priceConfirmed` | Shown as a guide price to be confirmed |
+| Promises such as "We reply within one working day" | `promises`, `steps` and the page text | Check that you are happy to keep them |
+
+Three listings (The Brick House, The Verandah House and The Balcony Flat) are samples that show how the site handles a sale, a house to rent and a flat. They are labelled on the page and hidden from search engines. Set `showSamples: false` to remove them and the sample quotes.
+
+The pictures are computer-generated views, not photographs. Room sizes, distances, travel times, stamp duty and interest rates are indicative: check them before you rely on them.
+
+## Run it
+
+Use Node.js 24.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-For a production check run `npm run build` followed by `npm run preview`. Serve the generated `dist/` directory over HTTP(S). Assets have relative paths so the build can be hosted in a subdirectory.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server with live reload |
+| `npm test` | Checks the loan, rent and yield sums |
+| `npm run build` | Type-checks, builds, and writes every page as ready-made HTML in `dist/` |
+| `npm run preview` | Serves `dist/` the way the live site will |
 
-## Presentation guide
+## Publish
 
-1. Start at Overview. The waveform toggles synthesized interface tones. Use Golden Hour to switch light presets.
-2. Scroll down or use Scroll to discover. Each construction label jumps to a part of the sequence.
-3. Choose Residences to enter the explorer. Drag horizontally to orbit, drag vertically with a mouse to tilt, or focus the scene and use the arrow keys. Use the zoom and reset buttons, select a residence and open the + pins. Try the light slider and Explode floors.
-4. Under Floor Plans, switch levels and residences. Hover, tap or focus rooms for dimensions. Compare residences opens a side-by-side table.
-5. Select landmarks on the connectivity diagram, then browse the material strip with its arrows, a wheel or touch.
-6. Open Schedule Visit. Choose a date from tomorrow onwards in Indian Standard Time, a time slot, a residence and sample contact details. The confirmation is a local simulation. Closing the panel clears the form. There is no API, storage, email or reservation.
+Pushing to `main` runs [`.github/workflows/pages.yml`](.github/workflows/pages.yml), which tests, builds and publishes to GitHub Pages in a few minutes. In the repository settings, Pages must have its source set to **GitHub Actions**.
 
-## Editing
+To move to your own domain, change `url` in `src/content/site.ts`. Links, search tags and the sitemap follow from that line.
 
-- `src/store.ts` contains the wordmark, scene state, feature descriptions and navigation helpers. Page metadata is in `index.html`.
-- `src/scene/architecture.ts` batches local box geometry by floor and material. `landscape.ts` generates seeded trees and shrubs. `materials.ts` generates surface textures. No remote fonts, models, maps or photos are loaded.
-- `src/scene/Scene.tsx` manages the camera, procedural sky, shadows, optional bloom, projection of feature pins and demand rendering. The full experience requires WebGL 2. Without it, the site uses local stills of the procedural model and keeps the detail panels accessible. Software renderers use smaller shadow maps and skip post-processing. Frame rate depends on hardware and viewport.
-- `src/App.tsx` connects the scroll timeline to the sticky scene. `src/ui/` contains the controls and sections. Theme and responsive rules are in `src/styles.css`.
+## Add or change a home
 
-## Implementation references
+1. Copy a listing in [`src/content/homes/`](src/content/homes/) and give it a new `slug`. [`types.ts`](src/content/homes/types.ts) explains each field, and the type check tells you if one is missing.
+2. Put the pictures in a folder as PNG files, named as you want to refer to them, and run `npm run images -- <folder>`. It needs [ffmpeg](https://ffmpeg.org) and writes every size the site uses, plus the list in `src/content/images.ts`.
+3. Add the listing to [`src/content/homes/index.ts`](src/content/homes/index.ts). Its page, card, filters, search tags and sitemap entry are made for you.
 
-- [React](https://github.com/facebook/react), [TypeScript](https://github.com/microsoft/TypeScript), [Vite](https://github.com/vitejs/vite) and [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) for the client application.
-- [Three.js](https://github.com/mrdoob/three.js), [React Three Fiber](https://github.com/pmndrs/react-three-fiber), [Drei](https://github.com/pmndrs/drei), [react-postprocessing](https://github.com/pmndrs/react-postprocessing) and [postprocessing](https://github.com/pmndrs/postprocessing) for the model, scene lifecycle, spatial HTML and effects.
-- [Zustand](https://github.com/pmndrs/zustand) for UI state, [GSAP](https://github.com/greensock/GSAP) and [Lenis](https://github.com/darkroomengineering/lenis) for scroll choreography, [Motion](https://github.com/motiondivision/motion) for transitions.
-- [Radix Primitives](https://github.com/radix-ui/primitives) for dialogs and tabs, [Lucide](https://github.com/lucide-icons/lucide) for icons and [Fontsource](https://github.com/fontsource/fontsource) for self-hosted fonts. [shadcn/ui](https://github.com/shadcn-ui/ui) and [Magic UI](https://github.com/magicuidesign/magicui) informed the sheet, tabs and masked typography patterns. The styling and components here are custom.
+## How the code is laid out
 
-## Concept-data notice
+| Folder | Holds |
+| --- | --- |
+| `src/content/` | All words, homes, services and calculators |
+| `src/app/` | The list of pages, page titles and search data |
+| `src/pages/` | One file or folder per page |
+| `src/components/` | Parts shared between pages |
+| `src/lib/` | Sums, formatting, links and form sending |
+| `src/scene/` | The interactive 3D model, loaded only when someone opens it |
+| `src/styles/` | Design tokens, then one stylesheet per area |
+| `scripts/` | Picture conversion and page pre-rendering |
+| `tools/renders/` | Blender scripts that draw the pictures |
 
-The dimensions, room layouts, orientations, material applications, travel distances and travel times are illustrative. The SVG diagram is schematic. No surveys, developer-approved plans or routing data were supplied. Verify these details with the developer before public marketing. The two houses are procedural concept models and the plans are separate illustrative drawings.
+Pages are ordinary HTML files with real links. React takes over once a page has loaded, so the text and links work without it.
+
+### Redraw the pictures
+
+With [Blender](https://www.blender.org) 4.5:
+
+```sh
+blender -b -P tools/renders/render.py -- --out renders
+npm run images -- renders
+```
+
+Name one or more pictures at the end of the first command to draw only those. The names are in [`tools/renders/shots.py`](tools/renders/shots.py). Add `--scale .25 --samples 12` for a quick look.
+
+## Built with
+
+[React](https://react.dev), [TypeScript](https://www.typescriptlang.org), [Vite](https://vite.dev), [Tailwind CSS](https://tailwindcss.com), [Radix](https://www.radix-ui.com) dialogs and tabs, [Lucide](https://lucide.dev) icons, and [Three.js](https://threejs.org) with [React Three Fiber](https://github.com/pmndrs/react-three-fiber) for the 3D model. The typeface is [Anek Latin](https://github.com/EkType/Anek), with Anek Telugu and Anek Devanagari in the footer. Street maps come from [OpenStreetMap](https://www.openstreetmap.org/copyright).
